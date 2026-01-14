@@ -60,8 +60,11 @@ X_input = pd.DataFrame([{
 
 koi_pred = model.predict(X_input)[0]
 
-# --- KPI-k a tetején (4 oszlop) ---
-col1, col2, col3, col4 = st.columns(4)
+# --- Pénzügyi számítás: levegőztetés áramköltsége ---
+aram_koltseg = oldott_oxigen * 1200  # Ft/óra
+
+# --- KPI-k a tetején (5 oszlop) ---
+col1, col2, col3, col4, col5 = st.columns(5)
 
 with col1:
     st.metric(
@@ -89,6 +92,13 @@ with col4:
         label="Zavarosság",
         value=f"{zavarossag:.1f} NTU",
         delta=None
+    )
+
+with col5:
+    st.metric(
+        label="Becsült áramköltség",
+        value=f"{aram_koltseg:,.0f} Ft/óra",
+        delta="Magasabb oxigén = magasabb költség",
     )
 
 st.markdown("---")
@@ -164,3 +174,28 @@ with col_info2:
     avg_24h = np.mean(trend_values)
     st.caption(f"**24h átlag:** {avg_24h:.1f} mg/L")
     st.caption(f"**Maximum:** {max(trend_values):.1f} mg/L | **Minimum:** {min(trend_values):.1f} mg/L")
+
+# --- AI Üzemeltetési Tanácsadó ---
+st.markdown("---")
+st.subheader("🤖 AI Üzemeltetési Tanácsadó")
+
+with st.chat_message("assistant"):
+    if koi_pred > 75:
+        st.markdown(
+            "⚠️ **KRITIKUS ÁLLAPOT!** A kimenő víz szennyezett. "
+            "Azonnali beavatkozás szükséges!\n\n"
+            "**Javaslat:** Növeld a levegőztetést (Oxigén > 3.0 mg/L) "
+            "és csökkentsd a bejövő terhelést."
+        )
+    elif koi_pred < 40:
+        st.markdown(
+            "💰 **ENERGIA MEGTAKARÍTÁS LEHETSÉGES.** "
+            "A víz minősége kiváló, de a rendszer jelenleg túl sok energiát fogyaszt.\n\n"
+            "**Javaslat:** Csökkentsd az oldott oxigén szintjét 0.5 mg/L-lel "
+            "a költségek optimalizálásához."
+        )
+    else:
+        st.markdown(
+            "✅ **OPTIMÁLIS ÜZEM.** A rendszer stabilan működik, "
+            "a költség/hatékonyság arány megfelelő."
+        )
